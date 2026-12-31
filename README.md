@@ -85,11 +85,16 @@ bash scripts/install_liveportrait.sh
 
 A imagem precisa ser original ou autorizada, com o rosto visível e de frente.
 
+1. Coloque a imagem em `assets/characters/`.
+2. Escreva o roteiro em `assets/scripts/`.
+3. Rode o teste de 5 segundos.
+4. Se o rosto, a boca e o fundo estiverem estáveis, renderize o vídeo completo.
+
 ```bash
 bash scripts/run.sh \
-  --image assets/characters/rapunzel.jpg \
-  --script assets/scripts/rapunzel_gigi.txt \
-  --output output/rapunzel_gigi.mp4 \
+  --image assets/characters/personagem.jpg \
+  --script assets/scripts/roteiro.txt \
+  --output output/video.mp4 \
   --size 256
 ```
 
@@ -97,34 +102,34 @@ Teste curto, útil para checar qualidade e compatibilidade:
 
 ```bash
 bash scripts/run.sh \
-  --image assets/characters/rapunzel.jpg \
-  --script assets/scripts/rapunzel_gigi.txt \
-  --output output/rapunzel_gigi_teste_5s.mp4 \
+  --image assets/characters/personagem.jpg \
+  --script assets/scripts/roteiro.txt \
+  --output output/video_teste_5s.mp4 \
   --size 256 \
   --test-seconds 5
 ```
 
-O roteiro completo da Rapunzel para a Gigi:
+Vídeo completo, com alvo de cerca de 30 segundos:
 
 ```bash
 bash scripts/run.sh \
-  --image assets/characters/rapunzel.jpg \
-  --script assets/scripts/rapunzel_gigi.txt \
-  --output output/rapunzel_gigi.mp4 \
+  --image assets/characters/personagem.jpg \
+  --script assets/scripts/roteiro.txt \
+  --output output/video.mp4 \
   --size 256 \
   --target-seconds 30
 ```
 
 Se a narração passar de 30 segundos, o Kokoro aumenta o ritmo até no máximo `1.18`, sem cortar palavras. O padrão atual começa em velocidade `0.80`.
 
-## Gerar a voz da Rapunzel com Qwen3-TTS
+## Gerar a voz com Qwen3-TTS
 
-O `speech-to-speech` é um agente de conversa. Neste Mac, a fala sai pelo Qwen3-TTS via MLX. Para a narração da Rapunzel foi usado o modelo VoiceDesign, com uma voz feminina original em português.
+O `speech-to-speech` é um agente de conversa. Neste Mac, a fala sai pelo Qwen3-TTS via MLX. O modelo VoiceDesign gera uma voz feminina original em português.
 
 ```bash
 .venv-s2s/bin/python scripts/tts_qwen3.py \
-  --text-file assets/scripts/rapunzel_gigi.txt \
-  --output output/rapunzel_gigi_qwen3.wav
+  --text-file assets/scripts/roteiro.txt \
+  --output output/narracao.wav
 ```
 
 Para conferir se o texto foi falado por inteiro:
@@ -132,8 +137,8 @@ Para conferir se o texto foi falado por inteiro:
 ```bash
 .venv-s2s/bin/python -m mlx_audio.stt.generate \
   --model mlx-community/parakeet-tdt-0.6b-v3 \
-  --audio output/rapunzel_gigi_qwen3.wav \
-  --output-path work/qwen3/rapunzel_gigi_stt \
+  --audio output/narracao.wav \
+  --output-path work/qwen3/narracao_stt \
   --format txt
 ```
 
@@ -142,9 +147,9 @@ Depois, anime o rosto com o áudio já gerado. O SadTalker precisa rodar a parti
 ```bash
 cd vendor/SadTalker
 ../../.venv/bin/python inference.py \
-  --driven_audio ../../output/rapunzel_gigi_qwen3.wav \
-  --source_image ../../assets/characters/rapunzel.jpg \
-  --result_dir ../../work/rapunzel_gigi_qwen3/sadtalker \
+  --driven_audio ../../output/narracao.wav \
+  --source_image ../../assets/characters/personagem.jpg \
+  --result_dir ../../work/qwen3_video/sadtalker \
   --result_name raw.mp4 \
   --checkpoint_dir ../../vendor/SadTalker/checkpoints \
   --preprocess full \
@@ -156,54 +161,19 @@ cd vendor/SadTalker
 cd ../..
 
 .venv/bin/python scripts/compose_vertical.py \
-  --video work/rapunzel_gigi_qwen3/sadtalker/raw.mp4 \
-  --audio output/rapunzel_gigi_qwen3.wav \
-  --output output/rapunzel_gigi_qwen3.mp4 \
+  --video work/qwen3_video/sadtalker/raw.mp4 \
+  --audio output/narracao.wav \
+  --output output/video_qwen3.mp4 \
   --sparkle-seconds 3.5
 
-.venv/bin/python scripts/validate_video.py output/rapunzel_gigi_qwen3.mp4 \
+.venv/bin/python scripts/validate_video.py output/video_qwen3.mp4 \
   --min-seconds 20 --max-seconds 35 \
-  --report output/rapunzel_gigi_qwen3.json
+  --report output/video_qwen3.json
 ```
 
 O atalho `scripts/run.sh` continua usando Kokoro. A voz Qwen3 entra pelo fluxo acima.
 
-## Arquivos já gerados
-
-| Arquivo | Conteúdo |
-|---|---|
-| `assets/characters/rapunzel.jpg` | Rapunzel original do conto, cabelo dourado, vestido lilás e castelo |
-| `assets/scripts/rapunzel_gigi.txt` | Mensagem da Rapunzel para a Gigi |
-| `output/rapunzel_gigi_teste_5s.mp4` | Teste de 5,0 s com Kokoro |
-| `output/rapunzel_gigi.mp4` | Vídeo completo com Kokoro `pf_dora`, 27,4 s |
-| `output/rapunzel_gigi_qwen3.wav` | Narração completa com Qwen3-TTS, 26,96 s |
-| `output/rapunzel_gigi_qwen3.mp4` | Vídeo completo com a voz Qwen3, 26,96 s |
-
-Os relatórios do FFprobe ficam ao lado de cada MP4, por exemplo `output/rapunzel_gigi.json`. Os vídeos de demonstração entram no repositório; ambientes virtuais, `vendor/` e pesos grandes ficam de fora e voltam com `bash scripts/install.sh`.
-
-## Reutilizar com outro personagem
-
-1. Coloque a imagem em `assets/characters/`.
-2. Escreva o roteiro em `assets/scripts/`.
-3. Rode o teste de 5 segundos.
-4. Se o rosto, a boca e o fundo estiverem estáveis, renderize o vídeo completo.
-
-```bash
-bash scripts/run.sh \
-  --image assets/characters/SEU_PERSONAGEM.jpg \
-  --script assets/scripts/SEU_ROTEIRO.txt \
-  --output output/SEU_VIDEO.mp4 \
-  --size 256 \
-  --expression-scale 0.85
-```
-
-Para a voz Qwen3 em outro roteiro:
-
-```bash
-.venv-s2s/bin/python scripts/tts_qwen3.py \
-  --text-file assets/scripts/SEU_ROTEIRO.txt \
-  --output output/SEU_AUDIO.wav
-```
+Os relatórios do FFprobe ficam ao lado de cada MP4. Ambientes virtuais, `vendor/` e pesos grandes ficam de fora do repositório e voltam com `bash scripts/install.sh`.
 
 Parâmetros úteis:
 
@@ -237,7 +207,7 @@ O MP4 final fica em `output/`, com:
 - A voz Kokoro `pf_dora` e a voz Qwen3 VoiceDesign são sintéticas. Elas não imitam uma dubladora real.
 - Use somente imagens originais ou com autorização.
 - LivePortrait transfere movimento de um vídeo de direção. Para fala a partir de texto, o caminho principal continua sendo TTS + SadTalker.
-- O Qwen3-TTS recomenda o idioma nativo de cada locutor. A narração da Rapunzel usou VoiceDesign em português, com qualidade conferida por transcrição local.
+- O Qwen3-TTS recomenda o idioma nativo de cada locutor. A narração com VoiceDesign em português pode ser conferida por transcrição local.
 
 ## Estrutura
 

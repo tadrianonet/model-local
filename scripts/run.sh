@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Uso:
-#   bash scripts/run.sh --image assets/characters/rapunzel.jpg --script assets/scripts/rapunzel_gigi.txt --output output/rapunzel_gigi.mp4
+#   bash scripts/run.sh --image assets/characters/personagem.jpg --script assets/scripts/roteiro.txt --output output/video.mp4
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
