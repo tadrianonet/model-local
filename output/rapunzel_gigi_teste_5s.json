@@ -1,0 +1,17 @@
+{
+  "path": "output/rapunzel_gigi_teste_5s.mp4",
+  "size_bytes": 1459697,
+  "duration": 5.0,
+  "video": {
+    "codec": "h264",
+    "width": 1080,
+    "height": 1920,
+    "fps": "25/1"
+  },
+  "audio": {
+    "codec": "aac",
+    "sample_rate": "48000",
+    "channels": 1
+  },
+  "errors": []
+}

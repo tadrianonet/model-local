@@ -1,0 +1,19 @@
+# Ambientes locais
+.venv/
+.venv-tts/
+.venv-s2s/
+.venv-liveportrait/
+
+# Dependências clonadas e pesos baixados na instalação
+vendor/
+models/
+
+# Artefatos de execução
+work/
+__pycache__/
+*.pyc
+.DS_Store
+*.part
+
+# Relatórios temporários
+*.log

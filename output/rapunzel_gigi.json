@@ -1,0 +1,17 @@
+{
+  "path": "output/rapunzel_gigi.mp4",
+  "size_bytes": 5856595,
+  "duration": 27.4,
+  "video": {
+    "codec": "h264",
+    "width": 1080,
+    "height": 1920,
+    "fps": "25/1"
+  },
+  "audio": {
+    "codec": "aac",
+    "sample_rate": "48000",
+    "channels": 1
+  },
+  "errors": []
+}
